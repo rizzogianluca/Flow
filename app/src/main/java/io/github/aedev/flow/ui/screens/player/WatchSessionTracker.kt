@@ -6,6 +6,7 @@ import android.util.Log
 import io.github.aedev.flow.data.local.CachedHomeVideo
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
 import io.github.aedev.flow.data.local.ViewHistory
+import io.github.aedev.flow.data.localmedia.LocalMediaIds
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.recommendation.FlowNeuroEngine
 import io.github.aedev.flow.data.recommendation.InteractionType
@@ -162,6 +163,18 @@ internal class WatchSessionTracker(
     fun saveHistoryEntry(video: Video) {
         if (video.id.startsWith("recovered_")) return
         scope.launch {
+            // A song file from a mixed playlist stays a song in history, so reopening it goes to the music player.
+            if (video.isMusic && LocalMediaIds.isLocal(video.id)) {
+                viewHistory.touchMusicEntry(
+                    videoId = video.id,
+                    duration = if (video.duration > 0) video.duration * 1000L else 0L,
+                    title = video.title,
+                    thumbnailUrl = video.thumbnailUrl,
+                    channelName = video.channelName,
+                    channelId = video.channelId,
+                )
+                return@launch
+            }
             viewHistory.touchHistoryEntry(
                 videoId = video.id,
                 duration = if (video.duration > 0) video.duration * 1000L else 0L,
@@ -186,6 +199,7 @@ internal class WatchSessionTracker(
         channelId: String,
         isShort: Boolean,
         isLocal: Boolean,
+        isMusic: Boolean = false,
     ) {
         scope.launch {
             viewHistory.savePlaybackPosition(
@@ -196,6 +210,7 @@ internal class WatchSessionTracker(
                 thumbnailUrl = thumbnailUrl,
                 channelName = channelName,
                 channelId = channelId,
+                isMusic = isMusic,
                 isShort = isShort,
                 isLocal = isLocal,
             )

@@ -44,6 +44,8 @@ class LocalMediaDetails
 
         /** [video] with the title, channel and description its file carries, or null when the file adds nothing. */
         suspend fun enrich(video: Video): Video? {
+            // A song from a mixed playlist can play in the video player; only video files carry these tags.
+            if (video.isMusic) return null
             val uri = LocalMediaIds.videoUri(video.id) ?: return null
             val mediaStoreId = LocalMediaIds.mediaStoreId(video.id) ?: return null
             val tags =

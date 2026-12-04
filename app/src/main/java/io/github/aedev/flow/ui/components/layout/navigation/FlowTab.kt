@@ -2,6 +2,8 @@ package io.github.aedev.flow.ui.components.layout.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
+import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
@@ -30,6 +32,9 @@ const val DOWNLOADS_ROUTE = "downloads"
 /** The Downloads tab's own copy of that page, so the page opened from Library never shows the bar. */
 const val DOWNLOADS_TAB_ROUTE = "downloadsTab"
 
+/** The Playlists tab's own copy of the playlists page, without a back arrow. */
+const val PLAYLISTS_TAB_ROUTE = "playlistsTab"
+
 /** The local media page opened from Library, with a back arrow. */
 const val LOCAL_MEDIA_ROUTE = "localMedia"
 
@@ -40,6 +45,7 @@ const val LOCAL_MEDIA_TAB_ROUTE = "localMediaTab"
  * A root destination of the app's primary navigation.
  *
  * [id] is what `navTabOrder` and `defaultNavTabIndex` persist, so it must never be renumbered.
+ * Declaration order is the default bar order, which is why Playlists sits next to Home.
  */
 enum class FlowTab(
     val id: Int,
@@ -47,6 +53,7 @@ enum class FlowTab(
     @StringRes val labelRes: Int,
 ) {
     Home(0, "home", R.string.nav_home),
+    Playlists(9, PLAYLISTS_TAB_ROUTE, R.string.nav_playlists),
     Shorts(1, "shorts", R.string.nav_shorts),
     Music(2, "music", R.string.nav_music),
     Subscriptions(3, "subscriptions", R.string.nav_subs),
@@ -66,6 +73,7 @@ enum class FlowTab(
 fun FlowTab.icon(selected: Boolean): ImageVector =
     when (this) {
         FlowTab.Home -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
+        FlowTab.Playlists -> if (selected) Icons.AutoMirrored.Filled.PlaylistPlay else Icons.AutoMirrored.Outlined.PlaylistPlay
         FlowTab.Shorts -> ImageVector.vectorResource(if (selected) R.drawable.ic_shorts_filled else R.drawable.ic_shorts)
         FlowTab.Music -> if (selected) Icons.Filled.MusicNote else Icons.Outlined.MusicNote
         FlowTab.Subscriptions -> if (selected) Icons.Filled.Subscriptions else Icons.Outlined.Subscriptions
@@ -76,6 +84,7 @@ fun FlowTab.icon(selected: Boolean): ImageVector =
         FlowTab.LocalMedia -> if (selected) Icons.Filled.PermMedia else Icons.Outlined.PermMedia
     }
 
+/** Optional tabs default to off here; the preferences decide what a new install shows. */
 data class NavigationVisibility(
     val home: Boolean = true,
     val shorts: Boolean = true,
@@ -84,6 +93,7 @@ data class NavigationVisibility(
     val categories: Boolean = false,
     val downloads: Boolean = false,
     val localMedia: Boolean = false,
+    val playlists: Boolean = false,
 )
 
 /**
@@ -97,6 +107,7 @@ fun visibleFlowTabs(
     val enabled =
         buildSet {
             if (visibility.home) add(FlowTab.Home)
+            if (visibility.playlists) add(FlowTab.Playlists)
             if (visibility.shorts) add(FlowTab.Shorts)
             if (visibility.music) add(FlowTab.Music)
             add(FlowTab.Subscriptions)

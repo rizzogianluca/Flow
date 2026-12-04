@@ -1610,6 +1610,9 @@
     <string name="settings_downloads_nav_tab_title">Downloads tab in navigation</string>
     <string name="settings_downloads_nav_tab_subtitle">Add a Downloads tab to the navigation bar</string>
     <string name="nav_local_media">Local</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="settings_playlists_nav_tab_title">Playlists tab in navigation</string>
+    <string name="settings_playlists_nav_tab_subtitle">Your playlists, YouTube and device files mixed, one tap away</string>
     <string name="settings_local_media_nav_tab_title">Local media tab in navigation</string>
     <string name="settings_local_media_nav_tab_subtitle">Add a Local media tab to the navigation bar</string>
     <string name="nav_more">More</string>
@@ -5624,4 +5627,12 @@
     <string name="search_instead_for">Search instead for %1$s</string>
     <string name="search_did_you_mean">Did you mean %1$s</string>
     <string name="search_age_check_music_results">YouTube asks to sign in for this search. Showing results from YouTube Music.</string>
+    <plurals name="add_items_to_playlist_title">
+        <item quantity="one">Add %d item to a playlist</item>
+        <item quantity="other">Add %d items to a playlist</item>
+    </plurals>
+    <plurals name="video_library_playlist_count">
+        <item quantity="one">%1$d item · Video library</item>
+        <item quantity="other">%1$d items · Video library</item>
+    </plurals>
 </resources>

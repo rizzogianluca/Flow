@@ -35,7 +35,8 @@ import io.github.aedev.flow.ui.screens.onboarding.OnboardingScreen
 import io.github.aedev.flow.ui.screens.player.VideoPlayerViewModel
 import io.github.aedev.flow.ui.screens.player.state.VideoPlayerUiState
 import io.github.aedev.flow.ui.screens.playlists.PlaylistDetailScreen
-import io.github.aedev.flow.ui.screens.playlists.PlaylistsScreen
+import io.github.aedev.flow.ui.screens.playlists.PlaylistPlayer
+import io.github.aedev.flow.ui.screens.playlists.playerForPlaylist
 import io.github.aedev.flow.ui.screens.recap.RecapRoutes
 import io.github.aedev.flow.ui.screens.recap.RecapScreen
 import io.github.aedev.flow.ui.screens.recap.story.RecapStoryScreen
@@ -460,34 +461,6 @@ fun NavGraphBuilder.flowAppGraph(
     }
 
     // Playlists Screen
-    page(
-        route = "playlists?kind={kind}",
-        arguments =
-            listOf(
-                navArgument("kind") {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
-                },
-            ),
-    ) { backStackEntry ->
-        val fixedKind =
-            backStackEntry.arguments?.getString("kind")?.let { name ->
-                io.github.aedev.flow.ui.components.shared.MediaKind.entries
-                    .firstOrNull { it.name == name }
-            }
-        PlaylistsScreen(
-            fixedKind = fixedKind,
-            onBackClick = { navController.popBackStack() },
-            onVideoPlaylistClick = { playlist ->
-                navController.navigate("playlist/${playlist.id}")
-            },
-            onMusicPlaylistClick = { playlist ->
-                mediaNavigator.openMusicPlaylist(playlist.id)
-            },
-        )
-    }
-
     // Playlist Detail Screen
     page(
         "playlist/{playlistId}",
@@ -497,14 +470,16 @@ fun NavGraphBuilder.flowAppGraph(
         PlaylistDetailScreen(
             onNavigateBack = { navController.popBackStack() },
             onPlayPlaylist = { videos, index, shuffle, title, more ->
-                val start = videos[index]
-                if (start.isMusic) {
-                    // A YouTube Music playlist plays in the music player, like any other song list.
-                    val tracks = videos.filter { it.isMusic }.map { it.toMusicTrack() }
-                    musicPlayerViewModel.loadAndPlayTrack(start.toMusicTrack(), tracks, title)
-                    onMusicStarted()
-                } else {
-                    playerViewModel.playPlaylist(videos, index, title, shuffle, more)
+                when (playerForPlaylist(videos)) {
+                    PlaylistPlayer.MUSIC -> {
+                        val tracks = videos.map { it.toMusicTrack() }
+                        musicPlayerViewModel.loadAndPlayTrack(tracks[index], tracks, title)
+                        onMusicStarted()
+                    }
+
+                    PlaylistPlayer.VIDEO -> {
+                        playerViewModel.playPlaylist(videos, index, title, shuffle, more)
+                    }
                 }
             },
         )
@@ -530,6 +505,7 @@ fun NavGraphBuilder.flowAppGraph(
     downloadsRoutes(navController, mediaNavigator, playerViewModel, onMusicStarted)
 
     localMediaRoutes(navController, playerViewModel, onMusicStarted)
+    playlistsRoutes(navController, mediaNavigator)
 
     postRoutes(navController, mediaNavigator)
 

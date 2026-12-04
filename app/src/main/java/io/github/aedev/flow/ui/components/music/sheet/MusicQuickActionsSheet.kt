@@ -128,8 +128,19 @@ fun MusicQuickActionsSheet(
                     )
                 }
                 val isDeviceFile = LocalMediaIds.isLocal(track.videoId)
-                if (!isDeviceFile) {
-                    SongPrimaryActions(track, viewModel, onSave = { sheet.hideThen { page = SongMenuPage.Save } }, onDismiss = close)
+                val openSave = { sheet.hideThen { page = SongMenuPage.Save } }
+                if (isDeviceFile) {
+                    QuickActionsPrimaryGroup(
+                        listOf(
+                            QuickPrimaryAction(
+                                icon = Icons.AutoMirrored.Outlined.PlaylistAdd,
+                                label = stringResource(R.string.add_to_playlist),
+                                onClick = openSave,
+                            ),
+                        ),
+                    )
+                } else {
+                    SongPrimaryActions(track, viewModel, onSave = openSave, onDismiss = close)
                 }
                 QuickActionsGroup(
                     title = stringResource(R.string.playback_header),

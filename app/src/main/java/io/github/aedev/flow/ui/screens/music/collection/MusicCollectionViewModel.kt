@@ -14,6 +14,7 @@ import io.github.aedev.flow.data.local.LikedVideosRepository
 import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.data.local.PlaylistRepository
 import io.github.aedev.flow.data.local.SavedPlaylistSyncStore
+import io.github.aedev.flow.data.localmedia.LocalMediaIds
 import io.github.aedev.flow.data.model.PlaylistInfo
 import io.github.aedev.flow.data.music.YouTubeMusicService
 import io.github.aedev.flow.data.music.model.MusicTrack
@@ -129,11 +130,13 @@ class MusicCollectionViewModel
         /** Downloads every song here, all pages of them, or just [songs]; it carries on after the page closes. */
         fun download(songs: List<MusicTrack>? = null) {
             viewModelScope.launch(PerformanceDispatcher.networkIO) {
-                val details = if (songs == null) loadAll() else null
-                val count = songs?.size ?: details?.tracks?.size ?: 0
+                // Song files already on the device in a playlist have nothing to download.
+                val picked = songs?.downloadable()
+                val details = if (songs == null) loadAll()?.let { it.copy(tracks = it.tracks.downloadable()) } else null
+                val count = picked?.size ?: details?.tracks?.size ?: 0
                 if (count == 0) return@launch
                 _messages.send(CollectionMessage(pluralRes = R.plurals.songs_downloading, count = count, args = listOf(count)))
-                if (songs != null) downloads.downloadSongs(songs) else details?.let { downloads.downloadAll(_state.value.kind, it) }
+                if (picked != null) downloads.downloadSongs(picked) else details?.let { downloads.downloadAll(_state.value.kind, it) }
             }
         }
 
@@ -521,3 +524,5 @@ class MusicCollectionViewModel
 
 /** The route argument the page reads its id from. */
 const val MUSIC_COLLECTION_ARG = "playlistId"
+
+private fun List<MusicTrack>.downloadable(): List<MusicTrack> = filterNot { LocalMediaIds.isLocal(it.videoId) }

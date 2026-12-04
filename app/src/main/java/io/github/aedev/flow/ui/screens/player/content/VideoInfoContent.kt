@@ -184,9 +184,9 @@ internal fun VideoInfoContent(
         onChannelClick = { onChannelClick(video.channelId) },
         onSaveClick = { showAddToPlaylistDialog = true },
         onShareClick = {
-            val fileUri = LocalMediaIds.videoUri(video.id)
+            val fileUri = LocalMediaIds.contentUri(video.id, isAudio = video.isMusic)
             if (fileUri != null) {
-                context.shareMediaFiles(listOf(fileUri), mimeType = "video/*")
+                context.shareMediaFiles(listOf(fileUri), mimeType = if (video.isMusic) "audio/*" else "video/*")
             } else {
                 shareVideoAction(video.id, resolvedVideoTitle, video.isShort)
             }

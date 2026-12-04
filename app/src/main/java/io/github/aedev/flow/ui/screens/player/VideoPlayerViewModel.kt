@@ -341,6 +341,8 @@ class VideoPlayerViewModel
             isShort: Boolean = false,
         ) {
             if (!positionBelongsTo(videoId, playerManager.playerState.value.currentVideoId)) return
+            val isLocal = LocalMediaIds.isLocal(videoId)
+            val cached = _uiState.value.cachedVideo
             watchSessions.savePlaybackPosition(
                 videoId = videoId,
                 positionMs = position,
@@ -350,7 +352,8 @@ class VideoPlayerViewModel
                 channelName = channelName,
                 channelId = channelId,
                 isShort = isShort,
-                isLocal = LocalMediaIds.isLocal(videoId),
+                isLocal = isLocal,
+                isMusic = isLocal && cached != null && cached.id == videoId && cached.isMusic,
             )
             viewModelScope.launch { watchLaterCleanup.onProgress(videoId, position, duration) }
         }

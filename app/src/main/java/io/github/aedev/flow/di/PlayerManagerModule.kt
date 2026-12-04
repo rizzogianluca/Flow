@@ -48,8 +48,8 @@ object PlayerManagerModule {
     ): EnhancedPlayerManager =
         EnhancedPlayerManager.getInstance().also {
             it.localCopySource =
-                LocalCopySource { videoId ->
-                    LocalMediaIds.videoUri(videoId)?.toString() ?: videoDownloadManager.localCopyPath(videoId)
+                LocalCopySource { videoId, isAudio ->
+                    LocalMediaIds.contentUri(videoId, isAudio)?.toString() ?: videoDownloadManager.localCopyPath(videoId)
                 }
             it.localCaptionSource =
                 LocalCaptionSource { videoId, path ->

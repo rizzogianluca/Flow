@@ -224,7 +224,12 @@ class SyncDataAccess
 
         suspend fun readPlaylists(hlc: String): List<CanonicalPlaylist> {
             val playlists = playlistDao.getAllPlaylists().first()
-            val refsByPlaylist = playlistDao.getAllPlaylistVideoCrossRefs().groupBy { it.playlistId }
+            // A device file's id names a file on this device only, so a mixed playlist syncs without it.
+            val refsByPlaylist =
+                playlistDao
+                    .getAllPlaylistVideoCrossRefs()
+                    .filterNot { LocalMediaIds.isLocal(it.videoId) }
+                    .groupBy { it.playlistId }
             val videosById = videoDao.getAllVideos().associateBy { it.id }
             return playlists.map { p ->
                 val items =
@@ -257,9 +262,12 @@ class SyncDataAccess
 
                 val mergedRefs = PlaylistMapper.toCrossRefs(cp, targetId)
                 val mergedVids = mergedRefs.map { it.videoId }.toSet()
-                // Remove refs no longer present, then upsert the merged set (positions updated).
+                // Remove refs no longer present, then upsert the merged set (positions updated). Device
+                // files never leave this device, so their absence from the merge says nothing about them.
                 for (ref in allRefs[targetId].orEmpty()) {
-                    if (ref.videoId !in mergedVids) playlistDao.removeVideoFromPlaylist(targetId, ref.videoId)
+                    if (ref.videoId !in mergedVids && !LocalMediaIds.isLocal(ref.videoId)) {
+                        playlistDao.removeVideoFromPlaylist(targetId, ref.videoId)
+                    }
                 }
                 for (ref in mergedRefs) playlistDao.insertPlaylistVideoCrossRef(ref)
             }

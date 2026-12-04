@@ -36,7 +36,10 @@ internal fun MusicTrack.toPlaylistVideo(addedAt: Long): Video =
         isMusic = true,
     )
 
-/** Which of your music playlists hold one song, and adding it to or removing it from them. */
+/**
+ * Which of your playlists hold one song, and adding it to or removing it from them. Your own video
+ * playlists are offered after the music ones, so a song can sit next to videos in a mixed playlist.
+ */
 @HiltViewModel
 class SaveSongViewModel
     @Inject
@@ -46,6 +49,12 @@ class SaveSongViewModel
         val playlists: StateFlow<List<PlaylistInfo>> =
             repository
                 .getMusicPlaylistsFlow()
+                .distinctUntilChanged()
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), emptyList())
+
+        val videoPlaylists: StateFlow<List<PlaylistInfo>> =
+            repository
+                .getUserCreatedVideoPlaylistsFlow()
                 .distinctUntilChanged()
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SHARING_TIMEOUT_MS), emptyList())
 

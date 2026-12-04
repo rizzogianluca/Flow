@@ -167,9 +167,10 @@ internal class PlaybackRequestController(
         if (upcomingPremiere.applyCountdown(uiState.value.cachedVideo ?: return)) {
             return
         }
-        val deviceFileUri = LocalMediaIds.videoUri(videoId)
+        val cached = uiState.value.cachedVideo ?: return
+        val deviceFileUri = LocalMediaIds.contentUri(videoId, isAudio = cached.isMusic)
         if (deviceFileUri != null) {
-            playLocalVideo(uiState.value.cachedVideo ?: return, deviceFileUri.toString())
+            playLocalVideo(cached, deviceFileUri.toString())
             return
         }
         recovery.onPlaybackRequested()
@@ -203,7 +204,9 @@ internal class PlaybackRequestController(
             ) {
                 remote.release()
             } else {
-                return remote.play(videos.map(Video::id), videos.indexOf(startVideo), music = false)
+                // The other device can't reach files on this one, so a mixed playlist sends it the rest.
+                val online = videos.filterNot { LocalMediaIds.isLocal(it.id) }
+                return remote.play(online.map(Video::id), online.indexOf(startVideo), music = false)
             }
         }
 

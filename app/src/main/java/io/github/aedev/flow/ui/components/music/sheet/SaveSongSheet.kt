@@ -14,13 +14,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aedev.flow.R
+import io.github.aedev.flow.data.model.PlaylistInfo
 import io.github.aedev.flow.data.music.model.MusicTrack
 import io.github.aedev.flow.ui.components.shared.CollectionEditDialog
 import io.github.aedev.flow.ui.components.shared.CollectionSheetEntry
 import io.github.aedev.flow.ui.components.shared.SaveToCollectionSheet
 import io.github.aedev.flow.ui.screens.music.SaveSongViewModel
 
-/** Saves [track] to your music playlists, showing the ones that already hold it. */
+/** Saves [track] to your music playlists or your own video playlists, showing the ones that already hold it. */
 @Composable
 fun SaveSongSheet(
     track: MusicTrack,
@@ -28,21 +29,13 @@ fun SaveSongSheet(
     viewModel: SaveSongViewModel = hiltViewModel(),
 ) {
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val videoPlaylists by viewModel.videoPlaylists.collectAsStateWithLifecycle()
     val savedIds by viewModel.savedIds.collectAsStateWithLifecycle()
     var showCreateDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(track.videoId) { viewModel.loadMembership(track.videoId) }
 
-    val entries =
-        playlists.map { playlist ->
-            CollectionSheetEntry(
-                id = playlist.id,
-                name = playlist.name,
-                supporting = pluralStringResource(R.plurals.songs_count_template, playlist.videoCount, playlist.videoCount),
-                thumbnailUrl = playlist.thumbnailUrl,
-                isSaved = playlist.id in savedIds,
-            )
-        }
+    val entries = songPlaylistEntries(playlists, videoPlaylists, savedIds)
 
     SaveToCollectionSheet(
         title = stringResource(R.string.title_add_to_playlist),
@@ -80,19 +73,11 @@ fun SaveSongsSheet(
     viewModel: SaveSongViewModel = hiltViewModel(),
 ) {
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val videoPlaylists by viewModel.videoPlaylists.collectAsStateWithLifecycle()
     val savedIds by viewModel.savedIds.collectAsStateWithLifecycle()
     var showCreateDialog by remember { mutableStateOf(false) }
 
-    val entries =
-        playlists.map { playlist ->
-            CollectionSheetEntry(
-                id = playlist.id,
-                name = playlist.name,
-                supporting = pluralStringResource(R.plurals.songs_count_template, playlist.videoCount, playlist.videoCount),
-                thumbnailUrl = playlist.thumbnailUrl,
-                isSaved = playlist.id in savedIds,
-            )
-        }
+    val entries = songPlaylistEntries(playlists, videoPlaylists, savedIds)
 
     SaveToCollectionSheet(
         title = pluralStringResource(R.plurals.add_songs_to_playlist_title, tracks.size, tracks.size),
@@ -118,3 +103,29 @@ fun SaveSongsSheet(
         )
     }
 }
+
+/** Music playlists first, then your own video playlists, labelled as such since they can mix songs with videos. */
+@Composable
+private fun songPlaylistEntries(
+    musicPlaylists: List<PlaylistInfo>,
+    videoPlaylists: List<PlaylistInfo>,
+    savedIds: Set<String>,
+): List<CollectionSheetEntry> =
+    musicPlaylists.map { playlist ->
+        CollectionSheetEntry(
+            id = playlist.id,
+            name = playlist.name,
+            supporting = pluralStringResource(R.plurals.songs_count_template, playlist.videoCount, playlist.videoCount),
+            thumbnailUrl = playlist.thumbnailUrl,
+            isSaved = playlist.id in savedIds,
+        )
+    } +
+        videoPlaylists.map { playlist ->
+            CollectionSheetEntry(
+                id = playlist.id,
+                name = playlist.name,
+                supporting = pluralStringResource(R.plurals.video_library_playlist_count, playlist.videoCount, playlist.videoCount),
+                thumbnailUrl = playlist.thumbnailUrl,
+                isSaved = playlist.id in savedIds,
+            )
+        }

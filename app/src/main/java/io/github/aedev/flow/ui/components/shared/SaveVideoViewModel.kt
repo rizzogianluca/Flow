@@ -96,6 +96,28 @@ class SaveVideoViewModel
             }
         }
 
+        /** Adds [videos] to the playlist in their order; ones already in it stay where they are. */
+        fun addAll(
+            videos: List<Video>,
+            playlistId: String,
+        ) {
+            viewModelScope.launch {
+                runCatching { repository.addVideosToPlaylist(playlistId, videos) }
+            }
+        }
+
+        fun createAndAddAll(
+            videos: List<Video>,
+            name: String,
+            description: String,
+        ) {
+            viewModelScope.launch {
+                val playlistId = System.currentTimeMillis().toString()
+                repository.createPlaylist(playlistId, name, description, true)
+                repository.addVideosToPlaylist(playlistId, videos)
+            }
+        }
+
         fun createAndAdd(
             video: Video,
             name: String,

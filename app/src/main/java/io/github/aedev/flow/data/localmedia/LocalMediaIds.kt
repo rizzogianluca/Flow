@@ -20,4 +20,10 @@ object LocalMediaIds {
     fun videoUri(id: String): Uri? = mediaStoreId(id)?.let { ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, it) }
 
     fun audioUri(id: String): Uri? = mediaStoreId(id)?.let { ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, it) }
+
+    /** The id alone doesn't say which collection holds the file, so the caller passes what it knows. */
+    fun contentUri(
+        id: String,
+        isAudio: Boolean,
+    ): Uri? = if (isAudio) audioUri(id) else videoUri(id)
 }

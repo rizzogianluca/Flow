@@ -56,6 +56,9 @@ fun LocalMediaItem.toVideo(): Video =
         uploadDate = "",
     )
 
+/** The file as a playlist row: a song stays flagged as music so the playlist knows to play it as audio. */
+fun LocalMediaItem.toPlaylistVideo(): Video = toVideo().copy(isMusic = !isVideo)
+
 /** The file as the music player's track; a song without artist tags is credited to its folder. */
 fun LocalMediaItem.toMusicTrack(): MusicTrack =
     MusicTrack(

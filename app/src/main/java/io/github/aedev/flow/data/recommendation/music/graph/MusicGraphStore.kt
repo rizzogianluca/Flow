@@ -7,6 +7,7 @@ import io.github.aedev.flow.data.local.entity.MusicGraphArtistEntity
 import io.github.aedev.flow.data.local.entity.MusicGraphEdgeEntity
 import io.github.aedev.flow.data.local.entity.MusicGraphPlaylistEntity
 import io.github.aedev.flow.data.local.entity.MusicGraphTrackEntity
+import io.github.aedev.flow.data.localmedia.LocalMediaIds
 import io.github.aedev.flow.data.music.model.ArtistDetails
 import io.github.aedev.flow.data.music.model.MusicArtist
 import io.github.aedev.flow.data.music.model.MusicPlaylist
@@ -216,7 +217,8 @@ class MusicGraphStore
                 ensureTrimmed()
                 if (details.id.isBlank()) return@withContext
                 val now = System.currentTimeMillis()
-                val tracks = details.tracks.take(EDGES_PER_SOURCE)
+                // Your own playlists can hold song files; their ids name nothing the engine can look up.
+                val tracks = details.tracks.filterNot { LocalMediaIds.isLocal(it.videoId) }.take(EDGES_PER_SOURCE)
                 dao.upsertPlaylists(listOf(details.toPlaylistEntity(now)))
                 upsertTracksMerged(tracks.map { it.toEntity(now) })
                 dao.deleteEdgesFrom(details.id, listOf(MusicGraphEdgeType.PLAYLIST_TRACK.name))

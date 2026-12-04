@@ -3,6 +3,7 @@ package io.github.aedev.flow.ui.screens.settings.appearance
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
 import androidx.compose.material.icons.outlined.Animation
 import androidx.compose.material.icons.outlined.CallToAction
 import androidx.compose.material.icons.outlined.Download
@@ -112,6 +113,12 @@ internal fun NavigationBarScreen(
         }
         group(key = "navigation_bar.tabs", header = R.string.settings_section_tabs) {
             switch(NavigationBarIndex.home, visibility.home, viewModel::setHomeTab, icon = Icons.Outlined.Home)
+            switch(
+                NavigationBarIndex.playlists,
+                visibility.playlists,
+                viewModel::setPlaylistsTab,
+                icon = Icons.AutoMirrored.Outlined.PlaylistPlay,
+            )
             switch(
                 NavigationBarIndex.shorts,
                 checked = visibility.shorts && shortsContent,

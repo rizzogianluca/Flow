@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aedev.flow.R
+import io.github.aedev.flow.data.localmedia.LocalMediaIds
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.model.VideoCollaborator
 import io.github.aedev.flow.ui.components.layout.navigation.LocalMediaNavigator
@@ -138,6 +139,8 @@ fun VideoQuickActionsBottomSheet(
                         youTubeFrames = youTubeFrames,
                     )
                 }
+                // A device file in a playlist has no YouTube page, feed signal or link to offer.
+                val isDeviceFile = LocalMediaIds.isLocal(video.id)
                 VideoPrimaryActions(video, viewModel, onSave = { sheet.hideThen { page = VideoMenuPage.Save } }, onDismiss = close)
                 if (!video.isShort) {
                     QuickActionsGroup(
@@ -156,10 +159,12 @@ fun VideoQuickActionsBottomSheet(
                             ),
                     )
                 }
-                QuickActionsGroup(
-                    title = stringResource(R.string.section_algorithm),
-                    rows = feedRows(video, viewModel, close, onReportAi = { page = VideoMenuPage.ReportAi }),
-                )
+                if (!isDeviceFile) {
+                    QuickActionsGroup(
+                        title = stringResource(R.string.section_algorithm),
+                        rows = feedRows(video, viewModel, close, onReportAi = { page = VideoMenuPage.ReportAi }),
+                    )
+                }
                 val removeRow =
                     if (onRemoveFromCollection != null && removeFromCollectionLabel != null) {
                         actionRow("remove", removeFromCollectionIcon, removeFromCollectionLabel, destructive = true) {
@@ -188,9 +193,10 @@ fun VideoQuickActionsBottomSheet(
                             }
                         },
                     )
+                val sharedRows = if (isDeviceFile) emptyList() else moreRows(video, viewModel, close) { page = VideoMenuPage.Details }
                 QuickActionsGroup(
                     title = stringResource(R.string.section_options),
-                    rows = moreRows(video, viewModel, close) { page = VideoMenuPage.Details } + moveRows + listOfNotNull(removeRow),
+                    rows = sharedRows + moveRows + listOfNotNull(removeRow),
                 )
             }
         }
@@ -207,9 +213,14 @@ private fun VideoPrimaryActions(
     val watchLaterIds by viewModel.watchLaterIds.collectAsStateWithLifecycle()
     val downloadedIds by viewModel.downloadedVideoIds.collectAsStateWithLifecycle()
     val isDownloaded = video.id in downloadedIds
+    val save = QuickPrimaryAction(icon = Icons.AutoMirrored.Outlined.PlaylistAdd, label = stringResource(R.string.save), onClick = onSave)
+    if (LocalMediaIds.isLocal(video.id)) {
+        QuickActionsPrimaryGroup(listOf(save))
+        return
+    }
     QuickActionsPrimaryGroup(
         listOf(
-            QuickPrimaryAction(icon = Icons.AutoMirrored.Outlined.PlaylistAdd, label = stringResource(R.string.save), onClick = onSave),
+            save,
             QuickPrimaryAction(
                 icon = Icons.Outlined.WatchLater,
                 checkedIcon = Icons.Filled.WatchLater,

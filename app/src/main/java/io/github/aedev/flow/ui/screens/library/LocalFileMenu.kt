@@ -6,6 +6,7 @@ import android.media.MediaFormat
 import android.net.Uri
 import android.text.format.Formatter
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FolderOff
@@ -24,7 +25,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.localmedia.LocalMediaItem
+import io.github.aedev.flow.data.localmedia.toPlaylistVideo
 import io.github.aedev.flow.ui.components.shared.ArtworkThumbnail
+import io.github.aedev.flow.ui.components.shared.SaveVideoSheet
 import io.github.aedev.flow.ui.components.shared.quickactions.MediaDetailRows
 import io.github.aedev.flow.ui.components.shared.quickactions.QuickActionsDefaults
 import io.github.aedev.flow.ui.components.shared.quickactions.QuickActionsGroup
@@ -39,7 +42,7 @@ import io.github.aedev.flow.utils.formatYouTubeRelativeTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private enum class LocalMenuPage { Actions, Details }
+private enum class LocalMenuPage { Actions, Details, Save }
 
 /** What the file menu can do; the screen owns queueing, sharing and deleting. */
 internal class LocalFileActions(
@@ -51,7 +54,7 @@ internal class LocalFileActions(
     val deleteMovesToTrash: Boolean,
 )
 
-/** The long-press menu for a file: queue, share, details, hide its folder or delete it. */
+/** The long-press menu for a file: queue, share, add to a playlist, details, hide its folder or delete it. */
 @Composable
 internal fun LocalFileMenu(
     item: LocalMediaItem,
@@ -60,6 +63,10 @@ internal fun LocalFileMenu(
 ) {
     var page by rememberSaveable(item.id) { mutableStateOf(LocalMenuPage.Actions) }
     val context = LocalContext.current
+    if (page == LocalMenuPage.Save) {
+        SaveVideoSheet(video = item.toPlaylistVideo(), onDismiss = onDismiss)
+        return
+    }
     QuickActionsSheet(
         onDismiss = onDismiss,
         page = page,
@@ -123,6 +130,9 @@ internal fun LocalFileMenu(
             title = null,
             rows =
                 listOfNotNull(
+                    actionRow("add_to_playlist", Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.add_to_playlist)) {
+                        sheet.hideThen { page = LocalMenuPage.Save }
+                    },
                     actionRow("details", Icons.Outlined.Info, stringResource(R.string.details_metadata)) { page = LocalMenuPage.Details },
                     item.folderName.takeIf { it.isNotBlank() }?.let { folder ->
                         actionRow("hide_folder", Icons.Outlined.FolderOff, stringResource(R.string.local_menu_hide_folder), folder) {

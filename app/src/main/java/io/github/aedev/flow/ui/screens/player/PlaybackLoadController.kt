@@ -153,8 +153,8 @@ internal class PlaybackLoadController(
         notes.observe(videoId)
         if (LocalMediaIds.isLocal(videoId)) {
             // A device file never touches the network; a queue of them arrives here one by one.
-            val uri = LocalMediaIds.videoUri(videoId) ?: return
             val video = uiState.value.cachedVideo?.takeIf { it.id == videoId } ?: return
+            val uri = LocalMediaIds.contentUri(videoId, isAudio = video.isMusic) ?: return
             prepareDeviceFile(video, uri.toString(), resumePositionOverrideMs)
             return
         }

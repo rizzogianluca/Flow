@@ -146,6 +146,24 @@ class FlowTabTest {
     }
 
     @Test
+    fun thePlaylistsTabSitsNextToHomeByDefault() {
+        val tabs = visibleFlowTabs(DEFAULT_NAV_TAB_ORDER, NavigationVisibility(shorts = false, playlists = true))
+
+        assertEquals(listOf(FlowTab.Home, FlowTab.Playlists, FlowTab.Music, FlowTab.Subscriptions, FlowTab.Library), tabs)
+    }
+
+    @Test
+    fun thePlaylistsTabJoinsAnOldSavedOrderAfterTheTabsItKnew() {
+        val savedBeforeTheTab = listOf(4, 3, 2, 1, 0)
+
+        assertFalse(FlowTab.Playlists in visibleFlowTabs(savedBeforeTheTab, NavigationVisibility()))
+        assertEquals(
+            FlowTab.Playlists,
+            visibleFlowTabs(savedBeforeTheTab, NavigationVisibility(playlists = true)).last(),
+        )
+    }
+
+    @Test
     fun topBarSearchHidesOnlyWhenAskedAndSearchIsATab() {
         val withSearch = listOf(FlowTab.Home, FlowTab.Subscriptions, FlowTab.Search)
         val withoutSearch = listOf(FlowTab.Home, FlowTab.Subscriptions)

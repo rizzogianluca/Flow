@@ -63,10 +63,13 @@ private val FabMenuPadding = 16.dp
 // Some file pickers label a .json file as plain text or a generic binary.
 private val PlaylistFileTypes = arrayOf(PLAYLIST_FILE_MIME_TYPE, ExportKind.PLAYLISTS.mimeType, "text/plain", "application/octet-stream")
 
-/** [fixedKind] opens the page on one kind only, for a Library that lists the two separately. */
+/**
+ * [fixedKind] opens the page on one kind only, for a Library that lists the two separately. A null
+ * [onBackClick] is the Playlists tab, which has no back arrow.
+ */
 @Composable
 fun PlaylistsScreen(
-    onBackClick: () -> Unit,
+    onBackClick: (() -> Unit)?,
     onVideoPlaylistClick: (PlaylistInfo) -> Unit,
     onMusicPlaylistClick: (PlaylistInfo) -> Unit,
     modifier: Modifier = Modifier,

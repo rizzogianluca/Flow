@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.SelectAll
@@ -47,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.localmedia.LocalMediaItem
 import io.github.aedev.flow.data.localmedia.toMusicTrack
+import io.github.aedev.flow.data.localmedia.toPlaylistVideo
 import io.github.aedev.flow.data.localmedia.toVideo
 import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
 import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBar
@@ -58,12 +60,12 @@ import io.github.aedev.flow.ui.components.shared.FlowSelectionAction
 import io.github.aedev.flow.ui.components.shared.FlowSelectionToolbar
 import io.github.aedev.flow.ui.components.shared.FlowSidePanes
 import io.github.aedev.flow.ui.components.shared.MediaKind
+import io.github.aedev.flow.ui.components.shared.SaveVideosSheet
 import io.github.aedev.flow.ui.components.shared.dismissKeyboardOnPress
 import io.github.aedev.flow.ui.components.shared.flowGridColumns
 import io.github.aedev.flow.ui.components.shared.quickactions.QuickActionUndo
 import io.github.aedev.flow.ui.components.shared.quickactions.sharedQuickActionsViewModel
 import io.github.aedev.flow.ui.components.shared.rememberFlowPaneState
-import io.github.aedev.flow.ui.components.shared.shareMediaFiles
 import io.github.aedev.flow.ui.screens.music.sharedMusicPlayerViewModel
 
 private val FolderPaneWidth = 360.dp
@@ -155,17 +157,8 @@ fun LocalMediaScreen(
             }
         }
     }
-    val shareFiles = { items: List<LocalMediaItem> ->
-        val mime =
-            if (items.all { it.isVideo }) {
-                "video/*"
-            } else if (items.none { it.isVideo }) {
-                "audio/*"
-            } else {
-                "*/*"
-            }
-        context.shareMediaFiles(items.map { Uri.parse(it.contentUri) }, mime)
-    }
+    val shareFiles = { items: List<LocalMediaItem> -> context.shareLocalFiles(items) }
+    var playlistPick by remember { mutableStateOf<List<LocalMediaItem>>(emptyList()) }
     val fileActions =
         LocalFileActions(
             onPlayNext = { if (it.isVideo) quickActions.playVideoNext(it.toVideo()) else musicPlayer.playNext(it.toMusicTrack()) },
@@ -335,6 +328,9 @@ fun LocalMediaScreen(
                             state.items.filter { it.mediaId in selectedIds }.forEach(fileActions.onAddToQueue)
                             exitSelection()
                         },
+                        FlowSelectionAction(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.add_to_playlist)) {
+                            playlistPick = state.items.filter { it.mediaId in selectedIds }
+                        },
                         FlowSelectionAction(Icons.Outlined.Share, stringResource(R.string.share)) {
                             shareFiles(state.items.filter { it.mediaId in selectedIds })
                         },
@@ -348,6 +344,15 @@ fun LocalMediaScreen(
     }
 
     menuItem?.let { item -> LocalFileMenu(item = item, actions = fileActions, onDismiss = { menuItem = null }) }
+    if (playlistPick.isNotEmpty()) {
+        SaveVideosSheet(
+            videos = playlistPick.map(LocalMediaItem::toPlaylistVideo),
+            onDismiss = {
+                playlistPick = emptyList()
+                exitSelection()
+            },
+        )
+    }
 }
 
 @Composable

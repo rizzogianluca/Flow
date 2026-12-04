@@ -3,6 +3,7 @@ package io.github.aedev.flow.ui.screens.playlists
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.dao.DownloadCollectionSummary
 import io.github.aedev.flow.data.local.entity.DownloadCollectionKind
+import io.github.aedev.flow.data.localmedia.LocalMediaIds
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.repository.YouTubePlaylistRepository
 import io.github.aedev.flow.data.video.BackgroundDownloadQueuer
@@ -47,7 +48,7 @@ internal class PlaylistDownloads(
             .mapLatest { videos ->
                 if (videos.isNullOrEmpty()) return@mapLatest 0
                 val known = collections.memberIds(playlistId)
-                if (known.isEmpty()) 0 else PlaylistAdditions.newIds(videos.map { it.id }, known).size
+                if (known.isEmpty()) 0 else PlaylistAdditions.newIds(videos.downloadable().map { it.id }, known).size
             }.stateIn(scope, sharing, 0)
 
     /** Downloads what joined the playlist since its last download, leaving out what was left out then. */
@@ -98,7 +99,7 @@ internal class PlaylistDownloads(
         state: PlaylistDetailUiState,
         picked: Set<String>,
     ) {
-        val videos = state.videos
+        val videos = state.videos.downloadable()
         val count = videos.count { it.id in picked }
         if (count == 0) return
         send(PlaylistUiMessage(pluralRes = R.plurals.ui_downloading_videos, count = count, args = listOf(count)))
@@ -118,3 +119,6 @@ internal class PlaylistDownloads(
         const val SHARING_TIMEOUT_MS = 5_000L
     }
 }
+
+/** A file already on the device in a mixed playlist has nothing to download. */
+private fun List<Video>.downloadable(): List<Video> = filterNot { LocalMediaIds.isLocal(it.id) }

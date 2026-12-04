@@ -78,6 +78,7 @@ class AppearanceViewModel
                 NavigationVisibility(home = home, shorts = shorts, music = music, search = search, categories = categories)
             }.combine(preferences.downloadsNavigationEnabled) { visibility, downloads -> visibility.copy(downloads = downloads) }
                 .combine(preferences.localMediaNavigationEnabled) { visibility, localMedia -> visibility.copy(localMedia = localMedia) }
+                .combine(preferences.playlistsNavigationEnabled) { visibility, playlists -> visibility.copy(playlists = playlists) }
                 .asState(NavigationVisibility())
         val hideNavOnScroll = preferences.bottomNavHideOnScroll.asState(true)
         val navLabels = preferences.bottomNavLabels.asState(NavBarLabels.ALWAYS)
@@ -169,6 +170,8 @@ class AppearanceViewModel
         fun setDownloadsTab(enabled: Boolean) = write { preferences.setDownloadsNavigationEnabled(enabled) }
 
         fun setLocalMediaTab(enabled: Boolean) = write { preferences.setLocalMediaNavigationEnabled(enabled) }
+
+        fun setPlaylistsTab(enabled: Boolean) = write { preferences.setPlaylistsNavigationEnabled(enabled) }
 
         fun setHideNavOnScroll(enabled: Boolean) = write { preferences.setBottomNavHideOnScroll(enabled) }
 

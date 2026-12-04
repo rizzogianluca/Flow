@@ -300,7 +300,7 @@ class EnhancedPlayerManager private constructor() {
             isLooping = { _playerState.value.isLooping },
             isLiveStream = { currentIsLiveStream },
             resolveStreams = { video, ctx -> resolveStreamsForVideo(video, ctx) },
-            hasLocalCopy = { video -> localCopySource?.localCopyPath(video.id) != null },
+            hasLocalCopy = { video -> localCopySource?.localCopyPath(video.id, video.isMusic) != null },
             isForegroundVideo = { !audioOnlyMode.isActive },
             isDataSaverOn = NetworkState::isDataSaverOn,
             nextVideoPreload = { ctx -> playerFactory.nextVideoPreloadConfiguration(ctx) },
@@ -1831,7 +1831,7 @@ class EnhancedPlayerManager private constructor() {
         videoId: String,
         startPositionMs: Long,
     ): Boolean {
-        val path = localCopySource?.localCopyPath(videoId) ?: return false
+        val path = localCopySource?.localCopyPath(videoId, isAudio = false) ?: return false
         val local = localCaptionSource?.captionsFor(videoId, path)
         val resume = player?.playWhenReady ?: true
         playLocalFile(
@@ -2272,7 +2272,7 @@ class EnhancedPlayerManager private constructor() {
                             error = null,
                         )
 
-                    val localCopyPath = localCopySource?.localCopyPath(video.id)
+                    val localCopyPath = localCopySource?.localCopyPath(video.id, video.isMusic)
                     if (localCopyPath != null) {
                         if (shouldAbortServicePlaybackLoad(video.id, reason, checkpoint = "local-copy")) {
                             return@launch

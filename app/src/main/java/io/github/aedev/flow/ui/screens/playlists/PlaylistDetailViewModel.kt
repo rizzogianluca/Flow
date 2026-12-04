@@ -17,6 +17,7 @@ import io.github.aedev.flow.data.local.PlaylistSwipes
 import io.github.aedev.flow.data.local.SavedPlaylistSyncStore
 import io.github.aedev.flow.data.local.WatchLaterCleanup
 import io.github.aedev.flow.data.local.dao.DownloadCollectionSummary
+import io.github.aedev.flow.data.localmedia.LocalMediaIds
 import io.github.aedev.flow.data.migration.WatchLaterMetadataMigrator
 import io.github.aedev.flow.data.model.PlaylistInfo
 import io.github.aedev.flow.data.model.Video
@@ -552,7 +553,7 @@ class PlaylistDetailViewModel
             val stubs =
                 videos
                     .asSequence()
-                    .filter { it.title.isEmpty() && it.id !in attemptedEnrichment }
+                    .filter { it.title.isEmpty() && it.id !in attemptedEnrichment && !LocalMediaIds.isLocal(it.id) }
                     .take(ENRICHMENT_STUB_LIMIT)
                     .toList()
             if (stubs.isEmpty()) return
